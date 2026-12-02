@@ -32,6 +32,21 @@ button{
 button:disabled{opacity:.4}
 #status{color:#42e6a4}
 #gps{color:#ffd166;font-size:14px}
+.demand-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#293a52;
+  padding:15px;
+  margin:10px 0;
+  border-radius:12px;
+  font-size:17px;
+}
+.demand-item input{
+  width:23px;height:23px;
+  accent-color:#42e6a4;
+}
+.demand-price{color:#42e6a4;font-weight:bold}
 </style>
 </head>
 <body>
@@ -41,19 +56,39 @@ button:disabled{opacity:.4}
 <div class="card">
   <div class="label">ခရီးအကွာအဝေး</div>
   <div class="value"><span id="km">0.00</span> KM</div>
-
   <hr>
-
   <div class="label">ခရီးစဉ်ခ</div>
   <div class="value" id="travel">0 ကျပ်</div>
-
   <div class="label">စတက်ခ</div>
   <div class="value">7,000 ကျပ်</div>
-
   <hr>
-
+  <div class="label">Demand အပိုကြေး</div>
+  <div class="value" id="demandTotal">0 ကျပ်</div>
+  <hr>
   <div class="label">စုစုပေါင်း ကျသင့်ငွေ</div>
   <div class="value money" id="total">0 ကျပ်</div>
+</div>
+
+<div class="card">
+  <h3>🚖 Demand ရွေးချယ်ရန်</h3>
+
+  <label class="demand-item">
+    <span>👥 လူပို</span>
+    <span class="demand-price">+1,000 ကျပ်</span>
+    <input type="checkbox" id="extraPeople" onchange="update()">
+  </label>
+
+  <label class="demand-item">
+    <span>🛣️ အဝေးပြေး</span>
+    <span class="demand-price">+2,000 ကျပ်</span>
+    <input type="checkbox" id="longTrip" onchange="update()">
+  </label>
+
+  <label class="demand-item">
+    <span>✈️ လေယာဉ်ကွင်း</span>
+    <span class="demand-price">+2,000 ကျပ်</span>
+    <input type="checkbox" id="airport" onchange="update()">
+  </label>
 </div>
 
 <div class="card">
@@ -70,6 +105,12 @@ button:disabled{opacity:.4}
 <script>
 const START_FEE = 7000;
 const RATE = 1200;
+
+const DEMANDS = {
+  extraPeople: 1000,
+  longTrip: 2000,
+  airport: 2000
+};
 
 let distance = 0;
 let previous = null;
@@ -93,13 +134,27 @@ function metersBetween(a,b){
 
 function update(){
   const travel = Math.round(distance/1000*RATE);
-  const total = hasStarted ? START_FEE+travel : 0;
+
+  let demand = 0;
+
+  Object.keys(DEMANDS).forEach(id=>{
+    if(document.getElementById(id).checked){
+      demand += DEMANDS[id];
+    }
+  });
+
+  const total = hasStarted
+    ? START_FEE + travel + demand
+    : 0;
 
   document.getElementById("km").textContent =
     (distance/1000).toFixed(2);
 
   document.getElementById("travel").textContent =
     travel.toLocaleString("en-US")+" ကျပ်";
+
+  document.getElementById("demandTotal").textContent =
+    demand.toLocaleString("en-US")+" ကျပ်";
 
   document.getElementById("total").textContent =
     total.toLocaleString("en-US")+" ကျပ်";
@@ -210,6 +265,10 @@ function resetTrip(){
   distance=0;
   previous=null;
   hasStarted=false;
+
+  Object.keys(DEMANDS).forEach(id=>{
+    document.getElementById(id).checked=false;
+  });
 
   document.getElementById("status").textContent=
     "⚪ ခရီးစဉ် အသစ်စတင်နိုင်ပါပြီ";
